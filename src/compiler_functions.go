@@ -1365,7 +1365,7 @@ func (c *CharCompiler) modifyShadow(is IniSection, sc *StateControllerBase) (Sta
 		if err := c.paramValue(is, sc, "shader.time", modifyShadow_shader_time, VT_Int, 1, false); err != nil {
 			return err
 		}
-		return c.posSetSub(is, sc)
+		return nil
 	})
 	return *ret, err
 }
@@ -1452,7 +1452,7 @@ func (c *CharCompiler) modifyReflection(is IniSection, sc *StateControllerBase) 
 		if err := c.paramValue(is, sc, "shader.time", modifyReflection_shader_time, VT_Int, 1, false); err != nil {
 			return err
 		}
-		return c.posSetSub(is, sc)
+		return nil
 	})
 	return *ret, err
 }
@@ -4117,12 +4117,9 @@ func (c *CharCompiler) hitFallSet(is IniSection, sc *StateControllerBase) (State
 		if !b {
 			sc.add(hitFallSet_value, sc.iToExp(-1))
 		}
-		if err := c.paramValue(is, sc, "xvel",
-			hitFallSet_xvel, VT_Float, 1, false); err != nil {
-			return err
-		}
-		if err := c.paramValue(is, sc, "yvel",
-			hitFallSet_yvel, VT_Float, 1, false); err != nil {
+		// Mugen docs describe "xvel" and "yvel" parameters, but in reality it uses "velocity"
+		if err := c.paramValue(is, sc, "velocity",
+			hitFallSet_velocity, VT_Float, 3, false); err != nil {
 			return err
 		}
 		return nil
@@ -7307,6 +7304,43 @@ func (c *CharCompiler) overrideClsn(is IniSection, sc *StateControllerBase) (Sta
 		}
 		if err := c.paramValue(is, sc, "rect",
 			overrideClsn_rect, VT_Float, 4, false); err != nil {
+			return err
+		}
+		return nil
+	})
+	return *ret, err
+}
+
+func (c *CharCompiler) customBoundSet(is IniSection, sc *StateControllerBase) (StateController, error) {
+	ret, err := (*customBoundSet)(sc), c.stateSec(is, func() error {
+		if err := c.paramValue(is, sc, "redirectid", customBoundSet_redirectid, VT_Int, 1, false); err != nil {
+			return err
+		}
+		if err := c.paramValue(is, sc, "left", customBoundSet_left, VT_Float, 1, false); err != nil {
+			return err
+		}
+		if err := c.paramValue(is, sc, "right", customBoundSet_right, VT_Float, 1, false); err != nil {
+			return err
+		}
+		if err := c.paramValue(is, sc, "time", customBoundSet_time, VT_Int, 1, false); err != nil {
+			return err
+		}
+		if err := c.paramValue(is, sc, "camerabound", customBoundSet_camerabound, VT_Bool, 1, false); err != nil {
+			return err
+		}
+		if err := c.stateParam(is, "postype", false, func(data string) error {
+			var mode int32
+			switch strings.ToLower(strings.TrimSpace(data)) {
+			case "none", `"none"`:
+				mode = 0
+			case "stage", `"stage"`:
+				mode = 1
+			default:
+				return Error("Invalid CustomBoundSet postype: " + data)
+			}
+			sc.add(customBoundSet_postype, sc.iToExp(mode))
+			return nil
+		}); err != nil {
 			return err
 		}
 		return nil
